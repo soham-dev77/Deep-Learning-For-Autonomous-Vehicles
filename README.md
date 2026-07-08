@@ -1,4 +1,4 @@
-# Deep Learning for Autonomous Driving
+# Deep Learning for Autonomous Vehicles
 
 A laptop-friendly autonomous-driving perception project built from scratch in Python/PyTorch. It trains independent modules on public real-world datasets and integrates them into one video pipeline:
 
