@@ -1,0 +1,73 @@
+project:
+  name: Deep Learning for Autonomous Driving
+  seed: 42
+  device: cuda
+  require_gpu: true
+  mixed_precision: true
+
+paths:
+  data_root: data/raw
+  processed_root: data/processed
+  checkpoints: outputs/checkpoints
+  frames: outputs/frames
+  videos: outputs/videos
+
+datasets:
+  tusimple:
+    root: data/raw/tusimple
+    labels_glob: label_data*.json
+    image_size: [288, 512]
+    lane_width_px: 8
+  gtsrb:
+    root: data/raw/gtsrb
+    image_size: [64, 64]
+  coco:
+    train_images: data/raw/coco/train2017
+    val_images: data/raw/coco/val2017
+    train_annotations: data/raw/coco/annotations/instances_train2017.json
+    val_annotations: data/raw/coco/annotations/instances_val2017.json
+    keep_categories: [person, bicycle, car, motorcycle, bus, truck, stop sign]
+  kitti:
+    root: data/raw/kitti
+    split: training
+  trajectories:
+    csv: data/processed/trajectories.csv
+    sequence_length: 8
+    prediction_length: 12
+
+models:
+  lane:
+    checkpoint: outputs/checkpoints/lane_unet_best.pt
+    threshold: 0.5
+  sign:
+    checkpoint: outputs/checkpoints/gtsrb_resnet_best.pt
+    architecture: resnet18
+    confidence_threshold: 0.75
+  detector:
+    backend: yolo
+    yolo_weights: yolov8n.pt
+    fasterrcnn_checkpoint: outputs/checkpoints/fasterrcnn_best.pt
+    confidence_threshold: 0.35
+    iou_threshold: 0.45
+  trajectory:
+    checkpoint: outputs/checkpoints/trajectory_lstm_best.pt
+    hidden_size: 128
+    num_layers: 2
+
+training:
+  batch_size: 8
+  num_workers: 4
+  epochs: 20
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  val_fraction: 0.15
+
+pipeline:
+  input_video: null
+  output_video: outputs/videos/annotated_drive.mp4
+  display: false
+  save_every_n_frames: 60
+  alert_cooldown_seconds: 2.0
+  obstacle_labels: [person, pedestrian, cyclist, bicycle, car, van, truck, bus, motorcycle]
+  use_classical_lane_fallback: true
+  use_sign_color_candidates: true

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Autonomous Driving Lab</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Deep Learning for Autonomous Driving</p>
+          <h1>Pipeline Test Console</h1>
+        </div>
+        <div class="gpu-pill" id="gpuPill">GPU checking</div>
+      </header>
+
+      <section class="status-grid" aria-label="System status">
+        <div class="status-tile">
+          <span class="label">Torch</span>
+          <strong id="torchVersion">-</strong>
+        </div>
+        <div class="status-tile">
+          <span class="label">TorchVision</span>
+          <strong id="visionVersion">-</strong>
+        </div>
+        <div class="status-tile">
+          <span class="label">CUDA Ops</span>
+          <strong id="cudaOps">-</strong>
+        </div>
+        <div class="status-tile">
+          <span class="label">Latest Job</span>
+          <strong id="latestJob">Idle</strong>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="control-panel">
+          <div class="panel-section">
+            <div class="section-title">Run</div>
+            <label class="field-label" for="detector">Detector</label>
+            <select id="detector">
+              <option value="yolo">YOLOv8</option>
+              <option value="fasterrcnn">Faster R-CNN</option>
+            </select>
+
+            <label class="switch-row">
+              <input type="checkbox" id="audio" />
+              <span>Speaker alerts</span>
+            </label>
+
+            <button class="primary" id="runSample">
+              <span>Run Sample Video</span>
+            </button>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Upload</div>
+            <label class="file-drop" for="videoFile" id="dropZone">
+              <input id="videoFile" type="file" accept="video/*" />
+              <span id="fileName">Choose a driving video</span>
+            </label>
+            <button class="secondary" id="runUpload">
+              <span>Run Uploaded Video</span>
+            </button>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Checkpoints</div>
+            <div class="compact-list" id="modelStatus"></div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Datasets</div>
+            <div class="compact-list" id="datasetStatus"></div>
+          </div>
+        </aside>
+
+        <section class="output-panel">
+          <div class="video-frame">
+            <video id="outputVideo" controls playsinline poster="/outputs/frames/smoke_test.jpg"></video>
+            <div class="empty-state" id="emptyState">
+              <span>Ready</span>
+            </div>
+          </div>
+
+          <div class="job-row">
+            <div>
+              <span class="label">Status</span>
+              <strong id="jobStatus">No job running</strong>
+            </div>
+            <div>
+              <span class="label">Output</span>
+              <a id="downloadLink" href="#" target="_blank" rel="noreferrer">Waiting</a>
+            </div>
+            <button class="ghost" id="cancelJob">Cancel</button>
+          </div>
+
+          <div class="log-panel" id="logPanel"></div>
+
+          <div class="artifact-strip" id="artifactStrip"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

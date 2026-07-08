@@ -1,0 +1,14 @@
+[project]
+name = "deep-learning-autonomous-driving"
+version = "0.1.0"
+description = "Laptop-friendly autonomous driving perception, decision, and trajectory prediction pipeline."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
