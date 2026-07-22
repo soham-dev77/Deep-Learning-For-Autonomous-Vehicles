@@ -118,7 +118,19 @@ def train_fasterrcnn(args: argparse.Namespace, config: dict) -> None:
         print(f"epoch={epoch} train_loss={meter.avg:.4f}")
         if meter.avg < best_loss:
             best_loss = meter.avg
-            save_best_checkpoint(model, optimizer, epoch, "train_loss", best_loss, Path(args.output))
+            save_best_checkpoint(
+                model,
+                optimizer,
+                epoch,
+                "train_loss",
+                best_loss,
+                Path(args.output),
+                metadata={
+                    "dataset": args.dataset,
+                    "num_classes": num_classes,
+                    "label_to_name": dataset.label_to_name,
+                },
+            )
 
 
 def main() -> None:

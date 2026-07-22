@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 import torch
 from torch import nn
@@ -24,18 +24,19 @@ def save_best_checkpoint(
     metric_name: str,
     metric_value: float,
     path: str | Path,
+    metadata: dict[str, Any] | None = None,
 ) -> None:
     ensure_dir(Path(path).parent)
-    torch.save(
-        {
-            "epoch": epoch,
-            "model_state": model.state_dict(),
-            "optimizer_state": optimizer.state_dict(),
-            "metric_name": metric_name,
-            "metric_value": metric_value,
-        },
-        path,
-    )
+    checkpoint: dict[str, Any] = {
+        "epoch": epoch,
+        "model_state": model.state_dict(),
+        "optimizer_state": optimizer.state_dict(),
+        "metric_name": metric_name,
+        "metric_value": metric_value,
+    }
+    if metadata:
+        checkpoint.update(metadata)
+    torch.save(checkpoint, path)
 
 
 class AverageMeter:
@@ -50,4 +51,3 @@ class AverageMeter:
     @property
     def avg(self) -> float:
         return self.total / max(1, self.count)
-

@@ -78,10 +78,24 @@ class FasterRCNNDetector:
             assert_torchvision_cuda_ops()
         self.device = torch.device(device)
         if checkpoint:
-            model = fasterrcnn_resnet50_fpn(weights=None, num_classes=num_classes)
             state = load_checkpoint(checkpoint, map_location=self.device)
+            checkpoint_num_classes = state.get("num_classes")
+            if checkpoint_num_classes is None:
+                classifier_weights = state["model_state"].get("roi_heads.box_predictor.cls_score.weight")
+                if classifier_weights is None:
+                    raise ValueError("Faster R-CNN checkpoint has no classifier shape metadata.")
+                checkpoint_num_classes = int(classifier_weights.shape[0])
+            expected_num_classes = int(num_classes or checkpoint_num_classes)
+            model = fasterrcnn_resnet50_fpn(
+                weights=None,
+                weights_backbone=None,
+                num_classes=expected_num_classes,
+            )
             model.load_state_dict(state["model_state"])
-            self.label_names = label_names or {}
+            saved_labels = state.get("label_to_name", {})
+            self.label_names = {
+                int(class_id): str(name) for class_id, name in saved_labels.items()
+            } if saved_labels else (label_names or {})
         else:
             weights = FasterRCNN_ResNet50_FPN_Weights.DEFAULT
             model = fasterrcnn_resnet50_fpn(weights=weights)

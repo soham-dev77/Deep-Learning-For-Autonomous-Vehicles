@@ -5,6 +5,8 @@ import torch
 
 from decision.lane_geometry import estimate_lane_center
 from decision.logic import DecisionEngine
+from models import object_detector as detector_module
+from models.object_detector import FasterRCNNDetector
 from models.trajectory_lstm import TrajectoryLSTM
 from models.unet import UNet
 from utils.types import Detection, LaneInfo, SignPrediction
@@ -45,3 +47,35 @@ def test_lane_center_and_render() -> None:
     assert lane.detected
     assert rendered.shape == frame.shape
 
+
+def test_fasterrcnn_checkpoint_restores_label_mapping(tmp_path, monkeypatch) -> None:
+    class DummyDetectorModel:
+        def load_state_dict(self, state):
+            self.state = state
+
+        def to(self, device):
+            return self
+
+        def eval(self):
+            return self
+
+    captured: dict[str, object] = {}
+
+    def build_dummy_model(**kwargs):
+        captured.update(kwargs)
+        return DummyDetectorModel()
+
+    monkeypatch.setattr(detector_module, "fasterrcnn_resnet50_fpn", build_dummy_model)
+    checkpoint = tmp_path / "detector.pt"
+    torch.save(
+        {
+            "model_state": {"roi_heads.box_predictor.cls_score.weight": torch.zeros(3, 4)},
+            "num_classes": 3,
+            "label_to_name": {1: "person", 2: "car"},
+        },
+        checkpoint,
+    )
+
+    detector = FasterRCNNDetector(checkpoint=checkpoint, device="cpu")
+    assert captured["num_classes"] == 3
+    assert detector.label_names == {1: "person", 2: "car"}

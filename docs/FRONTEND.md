@@ -5,8 +5,7 @@ The project includes a local FastAPI dashboard for testing the full autonomous-d
 ## Start
 
 ```powershell
-cd Deep-Learning-For-Autonomous-Vehicles
-python scripts/start_frontend.py --host 127.0.0.1 --port 7860
+python scripts\start_frontend.py --host 127.0.0.1 --port 7860
 ```
 
 Then open:

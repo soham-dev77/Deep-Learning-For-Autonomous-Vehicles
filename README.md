@@ -19,22 +19,25 @@ The project is designed for an RTX 4050 laptop GPU and does not require hardware
 - Visualization overlays for lanes, boxes, sign actions, trajectories, and decision text.
 - Modular folders: `data/`, `models/`, `training/`, `evaluation/`, `visualization/`, `pipeline/`, `decision/`.
 
-## Setup
+## Quick Start (Windows + RTX 4050)
 
 ```powershell
-python -m venv .venv
+git clone https://github.com/soham-dev77/Deep-Learning-For-Autonomous-Vehicles.git
+cd Deep-Learning-For-Autonomous-Vehicles
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup.ps1
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python scripts\verify_environment.py
 ```
 
-Install the CUDA build of PyTorch if `pip install torch` gives you CPU-only wheels. Check with:
+`setup.ps1` creates an isolated `.venv`, installs the verified CUDA 12.4 PyTorch/TorchVision build, and checks that the RTX GPU and TorchVision CUDA operations work. Do not install this project into a global Python environment that also contains TensorFlow or unrelated packages.
+
+To repair a TorchVision CPU/CUDA mismatch inside the active project environment:
 
 ```powershell
-python - <<'PY'
-import torch
-print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu")
-PY
+pip uninstall -y torch torchvision torchaudio
+pip install -r requirements-cuda124.txt
+python scripts\verify_environment.py
 ```
 
 ## Dataset Layout
@@ -82,6 +85,8 @@ Primary references used for the format contracts:
 
 ## Train Modules
 
+Download and place the datasets first. Their official sources and exact local layouts are documented in [docs/DATASETS.md](docs/DATASETS.md); the project intentionally does not automate license-gated dataset downloads.
+
 Lane U-Net:
 
 ```powershell
@@ -116,8 +121,17 @@ python -m training.train_trajectory --csv data/processed/trajectories.csv --epoc
 
 ## Run the Integrated Pipeline
 
+For a verified no-dataset demo:
+
 ```powershell
-python app.py --input path\to\driving_video.mp4 --output outputs/videos/annotated_drive.mp4
+python scripts\create_smoke_video.py
+python app.py --input outputs\videos\smoke_input.mp4 --output outputs\videos\annotated_demo.mp4 --no-audio
+```
+
+For a real driving video after you have trained checkpoints:
+
+```powershell
+python app.py --input path\to\driving_video.mp4 --output outputs\videos\annotated_drive.mp4
 ```
 
 Disable speaker alerts:
@@ -163,8 +177,8 @@ More details: `docs/FRONTEND.md`.
 This verifies model shapes, decision logic, and overlay rendering without downloading datasets:
 
 ```powershell
-python scripts/smoke_test.py
-pytest
+python scripts\smoke_test.py
+python -m pytest -q
 ```
 
 It writes `outputs/frames/smoke_test.jpg`.
